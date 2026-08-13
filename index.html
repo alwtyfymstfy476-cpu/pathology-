@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GENETIC DISORDERS & NEOPLASIA QUIZ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #050512;
+            --card-bg: rgba(15, 23, 42, 0.75);
+            --border-color: rgba(99, 102, 241, 0.25);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-neon: #00f0ff;
+            --accent-purple: #7000ff;
+            --correct-color: #10b981;
+            --correct-glow: rgba(16, 185, 129, 0.4);
+            --wrong-color: #ef4444;
+            --wrong-glow: rgba(239, 68, 68, 0.4);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            padding-top: 90px;
+            padding-bottom: 50px;
+        }
+
+        /* Animated Galaxy & Sun Ambient Canvas */
+        #galaxy-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            pointer-events: none;
+            background: radial-gradient(circle at 90% 10%, rgba(255, 180, 50, 0.15) 0%, rgba(112, 0, 255, 0.1) 40%, #030308 90%);
+        }
+
+        /* Top Sticky Floating Score Bar */
+        .score-bar {
+            position: fixed;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 600px;
+            background: rgba(10, 15, 30, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            border-radius: 50px;
+            padding: 10px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 15px rgba(0, 240, 255, 0.2);
+        }
+
+        .score-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .score-item.correct { color: #34d399; }
+        .score-item.wrong { color: #f87171; }
+        .score-item.total { color: var(--accent-neon); }
+
+        .score-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+        }
+
+        /* Header Section */
+        .header-container {
+            text-align: center;
+            max-width: 800px;
+            margin: 20px auto 40px auto;
+            padding: 0 20px;
+        }
+
+        .author-tag {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 
+                0 0 5px #fff,
+                0 0 10px #fff,
+                0 0 20px var(--accent-neon),
+                0 0 30px var(--accent-neon),
+                0 0 40px var(--accent-purple);
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+            animation: neonPulse 2s infinite alternate;
+        }
+
+        @keyframes neonPulse {
+            0% { opacity: 0.9; text-shadow: 0 0 5px #fff, 0 0 15px var(--accent-neon), 0 0 30px var(--accent-purple); }
+            100% { opacity: 1; text-shadow: 0 0 10px #fff, 0 0 25px var(--accent-neon), 0 0 50px var(--accent-purple); }
+        }
+
+        .main-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            color: #e2e8f0;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+            background: linear-gradient(90deg, #00f0ff, #a855f7, #00f0ff);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientMove 4s linear infinite;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+
+        /* Quiz Container */
+        .quiz-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        /* Question Card */
+        .question-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 24px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .question-number {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            color: var(--accent-neon);
+            margin-bottom: 8px;
+            display: inline-block;
+            background: rgba(0, 240, 255, 0.1);
+            padding: 4px 12px;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 240, 255, 0.2);
+        }
+
+        .question-text {
+            font-size: 1.05rem;
+            font-weight: 600;
+            line-height: 1.6;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+        }
+
+        /* Options List */
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 14px 18px;
+            color: #cbd5e1;
+            font-size: 0.95rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            line-height: 1.5;
+            position: relative;
+            width: 100%;
+        }
+
+        .option-btn:hover:not(.disabled) {
+            background: rgba(0, 240, 255, 0.08);
+            border-color: rgba(0, 240, 255, 0.4);
+            color: #fff;
+            transform: translateX(4px);
+        }
+
+        .option-btn.disabled {
+            cursor: default;
+        }
+
+        /* State Styles */
+        .option-btn.correct {
+            background: rgba(16, 185, 129, 0.15) !important;
+            border-color: var(--correct-color) !important;
+            color: #a7f3d0 !important;
+            box-shadow: 0 0 15px var(--correct-glow);
+            font-weight: 600;
+        }
+
+        .option-btn.wrong {
+            background: rgba(239, 68, 68, 0.15) !important;
+            border-color: var(--wrong-color) !important;
+            color: #fca5a5 !important;
+            box-shadow: 0 0 15px var(--wrong-glow);
+        }
+
+        /* Pop-up Emoji Overlay */
+        .emoji-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.5);
+            font-size: 6rem;
+            pointer-events: none;
+            z-index: 2000;
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .emoji-popup.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1.2);
+        }
+
+        @media (max-width: 600px) {
+            body { padding-top: 80px; }
+            .author-tag { font-size: 1.4rem; }
+            .main-title { font-size: 1.05rem; }
+            .question-card { padding: 18px; border-radius: 16px; }
+            .option-btn { padding: 12px 14px; font-size: 0.88rem; }
+            .score-bar { padding: 8px 16px; width: 92%; }
+            .score-item { font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="galaxy-canvas"></canvas>
+
+    <!-- Top Score Bar -->
+    <div class="score-bar">
+        <div class="score-item correct">
+            <span>Correct:</span>
+            <span id="score-correct" class="score-value">0</span>
+        </div>
+        <div class="score-item wrong">
+            <span>Wrong:</span>
+            <span id="score-wrong" class="score-value">0</span>
+        </div>
+        <div class="score-item total">
+            <span>Progress:</span>
+            <span id="score-progress" class="score-value">0/48</span>
+        </div>
+    </div>
+
+    <!-- Header Section -->
+    <div class="header-container">
+        <div class="author-tag"> al_witify</div>
+        <div class="main-title">GENETIC DISORDERS & NEOPLASIA QUIZ</div>
+    </div>
+
+    <!-- Quiz Questions Container -->
+    <div class="quiz-container" id="quiz-container">
+        <!-- Questions injected via JavaScript -->
+    </div>
+
+    <div id="emoji-popup" class="emoji-popup"></div>
+
+    <script>
+        // --- 1. Galaxy, Shooting Stars & Sun Canvas ---
+        const canvas = document.getElementById('galaxy-canvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        const stars = Array.from({ length: 150 }, () => ({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            size: Math.random() * 1.8 + 0.2,
+            alpha: Math.random(),
+            speed: Math.random() * 0.015 + 0.005
+        }));
+
+        let shootingStars = [];
+        function addShootingStar() {
+            if (Math.random() < 0.03) {
+                shootingStars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height * 0.5,
+                    length: Math.random() * 80 + 40,
+                    speed: Math.random() * 10 + 6,
+                    angle: Math.PI / 4,
+                    alpha: 1
+                });
+            }
+        }
+
+        function animateCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw Stars
+            stars.forEach(star => {
+                star.alpha += star.speed;
+                if (star.alpha > 1 || star.alpha < 0) star.speed = -star.speed;
+                ctx.fillStyle = `rgba(255, 255, 255, ${Math.abs(star.alpha)})`;
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Draw & Update Shooting Stars
+            addShootingStar();
+            shootingStars.forEach((star, index) => {
+                ctx.strokeStyle = `rgba(0, 240, 255, ${star.alpha})`;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(star.x, star.y);
+                ctx.lineTo(star.x + Math.cos(star.angle) * star.length, star.y + Math.sin(star.angle) * star.length);
+                ctx.stroke();
+
+                star.x += Math.cos(star.angle) * star.speed;
+                star.y += Math.sin(star.angle) * star.speed;
+                star.alpha -= 0.015;
+
+                if (star.alpha <= 0) shootingStars.splice(index, 1);
+            });
+
+            requestAnimationFrame(animateCanvas);
+        }
+        animateCanvas();
+
+        // --- 2. Web Audio API (1-second generated pure audio) ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(isCorrect) {
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            const now = audioCtx.currentTime;
+
+            if (isCorrect) {
+                // Happy dual-tone chime (1 second)
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, now); // C5
+                osc.frequency.exponentialRampToValueAtTime(880, now + 0.3); // A5
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 1.0);
+                osc.start(now);
+                osc.stop(now + 1.0);
+            } else {
+                // Low error buzz tone (1 second)
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(180, now);
+                osc.frequency.linearRampToValueAtTime(110, now + 0.4);
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 1.0);
+                osc.start(now);
+                osc.stop(now + 1.0);
+            }
+        }
+
+        // --- 3. Questions Data (Exact Text preserved completely) ---
+        const questionsData = [
+            {
+                id: 1,
+                q: "A young boy is being evaluated for mental retardation. Physical examination reveals large, everted ears, a long face with a large mandible, and macroorchidism. Which is the correct diagnosis?",
+                options: [
+                    "A. X-linked inheritance, nonsense mutation of CGG",
+                    "B. X-linked inheritance, multiple copies of code CGG",
+                    "C. X-linked inheritance, his mother is not carrier and not affected",
+                    "D. X-linked inheritance, his father must be affected",
+                    "E. X-linked inheritance, multiple copies of code UGG"
+                ],
+                correct: 1
+            },
+            {
+                id: 2,
+                q: "A 24-year-old girl has amenorrhea, shortened stature and a wide, webbed neck. Which chromosomal change is most consistent?",
+                options: [
+                    "A. 46,XX, deletion of long arm of one X chromosome with no Barr body",
+                    "B. 45,XO, no Barr body",
+                    "C. 45,XX, with no Barr body",
+                    "D. 46,XY, no Barr body",
+                    "E. 45,XX/46XX, all cells have Barr body"
+                ],
+                correct: 1
+            },
+            {
+                id: 3,
+                q: "A neonate is born with severe motor dysfunction involving the lower extremities. Radiology shows lumbar vertebral bodies lacking posterior arches. Which dietary supplementation reduces the incidence of similar defects?",
+                options: [
+                    "A. Folic acid at the 4th month of pregnancy",
+                    "B. Folic acid at full term",
+                    "C. Folic acid before pregnancy planning or as early as possible after a positive pregnancy test",
+                    "D. Protein before pregnancy planning or as early as possible after a positive pregnancy test",
+                    "E. All the above"
+                ],
+                correct: 2
+            },
+            {
+                id: 4,
+                q: "A newborn boy has projectile, non-bilious vomiting after every feeding. Endoscopy reveals gastric obstruction. Which error of morphogenesis is represented?",
+                options: [
+                    "A. Tracheoesophageal fistula (TEF)",
+                    "B. 2nd part of duodenum obstruction",
+                    "C. Tracheal agenesis and intestinal obstruction",
+                    "D. Pyloric muscle hypertrophy and pyloric stenosis",
+                    "E. Duodenal agenesis"
+                ],
+                correct: 3
+            },
+            {
+                id: 5,
+                q: "A 30-year-old man has small atrophic testes, a small penis and male infertility. Which is the diagnosis?",
+                options: [
+                    "A. Down syndrome",
+                    "B. Male with Marfan syndrome",
+                    "C. Male with fragile X syndrome",
+                    "D. Male 47,XXY",
+                    "E. Male with 47,XYY"
+                ],
+                correct: 3
+            },
+            {
+                id: 6,
+                q: "The normal hemoglobin of a 15-year-old man consists of:",
+                options: [
+                    "A. Four gamma chains",
+                    "B. Two alpha and two gamma chains",
+                    "C. Two alpha and two delta chains",
+                    "D. Two alpha and two beta chains",
+                    "E. Two alpha and two F chains"
+                ],
+                correct: 3
+            },
+            {
+                id: 7,
+                q: "Severe anemia, jaundice and hepatosplenomegaly at a few months after birth is:",
+                options: [
+                    "A. Affects the B-globin chain of Hb, premature terminator",
+                    "B. Affects the alpha-globin chain of Hb, change from sense codon to stop codon",
+                    "C. Vaso-occlusive crisis",
+                    "D. Affects the B-globin chain of Hb present on chromosome 10",
+                    "E. Affects the B-globin chain of Hb, missense mutation"
+                ],
+                correct: 0
+            },
+            {
+                id: 8,
+                q: "Translocation between chromosomes 9/22, Philadelphia chromosome: which is wrong?",
+                options: [
+                    "A. It is a product of a reciprocal translocation",
+                    "B. Causes uncontrolled cell growth",
+                    "C. Causes Burkitt lymphoma",
+                    "D. Hybrid gene BCR-ABL",
+                    "E. Tyrosine kinase activity"
+                ],
+                correct: 2
+            },
+            {
+                id: 9,
+                q: "Translocation between chromosomes 8 and 14 involving MYC and the immunoglobulin heavy-chain gene: which is true?",
+                options: [
+                    "A. Jawbone and abdomen are common sites of involvement",
+                    "B. Related with Epstein-Barr virus (EBV) infection",
+                    "C. More common in children than adults",
+                    "D. Cancer of the lymphatic system, particularly B cells",
+                    "E. All the above"
+                ],
+                correct: 4
+            },
+            {
+                id: 10,
+                q: "A myopathy disorder affects multiple family members in three generations. The hallmark is Gowers maneuver. Which is true?",
+                options: [
+                    "A. All children of the first-generation sister were affected, but none of the descendants of the first-generation son",
+                    "B. Single gene defect",
+                    "C. X-linked dominant",
+                    "D. Male mitochondrial diseases",
+                    "E. In the first generation, one sister and one brother were affected only"
+                ],
+                correct: 1
+            },
+            {
+                id: 11,
+                q: "A 6-year-old boy has white pupil, enlarged pupil and squint and is diagnosed with retinoblastoma. Which statement is false?",
+                options: [
+                    "A. Cancer of retinal cells",
+                    "B. Karyotyping: 46,XY,13q-, -Rb gene",
+                    "C. Overactivity of Rb gene in retinal cells",
+                    "D. Uncontrolled retinal cell division",
+                    "E. May be unilateral or bilateral"
+                ],
+                correct: 2
+            },
+            {
+                id: 12,
+                q: "A 50-year-old female has breast cancer positive for HER2/neu mutation.",
+                options: [
+                    "A. Duplication of HER2/neu gene on chromosome 7 in breast tissue",
+                    "B. Duplication of HER2/neu gene on chromosome 17 in breast tissue",
+                    "C. Loss of function of HER2/neu gene",
+                    "D. Multiple copies and loss of function of HER2/neu gene",
+                    "E. Normal HER2/neu, no mutation"
+                ],
+                correct: 1
+            },
+            {
+                id: 13,
+                q: "Which statement is NOT linked with Ehlers-Danlos syndrome?",
+                options: [
+                    "A. Excessive connective tissue fragility",
+                    "B. Mutation in FMR-1 gene",
+                    "C. Mutations in the COL3A1 gene",
+                    "D. Arterial rupture and life-threatening complications",
+                    "E. Joint pain and dislocations with stretchy skin"
+                ],
+                correct: 1
+            },
+            {
+                id: 14,
+                q: "Which statement is linked with sickle cell anemia?",
+                options: [
+                    "A. People with sickle cell trait suffer severe manifestations",
+                    "B. Sickle-cell disease causes anemia because the patient cannot absorb adequate iron",
+                    "C. Sickle-shaped RBCs pass easily through small blood vessels during exercise",
+                    "D. Sickle cell crisis is characterized by pain in several parts of the body",
+                    "E. Sickle cell anemia appears immediately after birth"
+                ],
+                correct: 3
+            },
+            {
+                id: 15,
+                q: "Along with normal and dominant hemoglobin types of a newborn baby:",
+                options: [
+                    "A. HbS",
+                    "B. HbF",
+                    "C. HbA1",
+                    "D. HbA2",
+                    "E. HbO2"
+                ],
+                correct: 1
+            },
+            {
+                id: 16,
+                q: "While studying chromosomes of a human karyotype, cell division was stopped in which phase?",
+                options: [
+                    "A. Metaphase",
+                    "B. Prophase",
+                    "C. Interphase",
+                    "D. Anaphase",
+                    "E. Telophase"
+                ],
+                correct: 0
+            },
+            {
+                id: 17,
+                q: "A patient has microcephaly, mental retardation, hyperactivity and musty body odor. Cell culture reveals accumulation of a great quantity of:",
+                options: [
+                    "A. Tyrosine",
+                    "B. Phenylalanine hydroxylase",
+                    "C. Phenylketonuria",
+                    "D. Uroporphyrinogen decarboxylase",
+                    "E. All the above"
+                ],
+                correct: 2
+            },
+            {
+                id: 18,
+                q: "A patient has achondroplasia (dwarfism). The gene responsible is dominant.",
+                options: [
+                    "A. Mutation in FMR-1 gene",
+                    "B. Mutations in COL3A1 gene",
+                    "C. Mutation of FGFR-3 gene",
+                    "D. Mutation in FBN1 gene",
+                    "E. None of the above"
+                ],
+                correct: 2
+            },
+            {
+                id: 19,
+                q: "An 18-year-old male has Marfan syndrome with connective tissue, lens and cardiovascular abnormalities. The responsible dominant gene is:",
+                options: [
+                    "A. Mutation in FMR-1 gene",
+                    "B. Mutations in COL3A1 gene",
+                    "C. Mutation of FGFR-3 gene",
+                    "D. Mutation in FBN1 gene",
+                    "E. None of the above"
+                ],
+                correct: 3
+            },
+            {
+                id: 20,
+                q: "A first-day-old boy is diagnosed with Edwards syndrome. What chromosomal change causes this disease?",
+                options: [
+                    "A. Trisomy 21",
+                    "B. Trisomy 13",
+                    "C. Trisomy X",
+                    "D. Trisomy 18",
+                    "E. Monosomy X"
+                ],
+                correct: 3
+            },
+            {
+                id: 21,
+                q: "A 15-year-old boy is tall with eunuchoid body proportions, gynecomastia and female-pattern pubic hair. Which karyotype corresponds?",
+                options: [
+                    "A. 47,XXY",
+                    "B. 45,XO",
+                    "C. 46,XY",
+                    "D. 47,XYY",
+                    "E. 47,XXX"
+                ],
+                correct: 0
+            },
+            {
+                id: 22,
+                q: "Cytogenetic examination shows 46,XY in some cells but most cells are 47,XXY. This cell heterogeneity is called:",
+                options: [
+                    "A. Mosaicism",
+                    "B. Inversion",
+                    "C. Transposition",
+                    "D. Duplication",
+                    "E. Monomorphism"
+                ],
+                correct: 0
+            },
+            {
+                id: 23,
+                q: "A pregnant woman has a female fetus. Amniocentesis reveals two sex chromatin (Barr) bodies in each cell. Which disease is typical?",
+                options: [
+                    "A. Trisomy X",
+                    "B. Klinefelter syndrome",
+                    "C. Turner syndrome",
+                    "D. Down syndrome",
+                    "E. Patau syndrome"
+                ],
+                correct: 0
+            },
+            {
+                id: 24,
+                q: "What is the primary cause of porphyria?",
+                options: [
+                    "A. Bacterial infection",
+                    "B. Genetic enzyme deficiency",
+                    "C. Viral infection",
+                    "D. Exposure to toxins",
+                    "E. Autoimmune"
+                ],
+                correct: 1
+            },
+            {
+                id: 25,
+                q: "Which is a common complication associated with albinism?",
+                options: [
+                    "A. Hypertension",
+                    "B. Osteoporosis",
+                    "C. Vitamin D deficiency",
+                    "D. Increased risk of skin cancer",
+                    "E. Hypothyroidism"
+                ],
+                correct: 3
+            },
+            {
+                id: 28,
+                q: "Of the following histopathological findings, one is NOT indicating that a neoplasm is malignant:",
+                options: [
+                    "A. Pleomorphism",
+                    "B. Atypia",
+                    "C. Encapsulation",
+                    "D. Increased nuclear/cytoplasmic ratio",
+                    "E. Hyperchromatism"
+                ],
+                correct: 2
+            },
+            {
+                id: 29,
+                q: "A non-neoplastic proliferation disorder of cells, usually induced by prolonged irritation, literally meaning bad formation, mainly affecting epithelial cells and associated with precancerous change:",
+                options: [
+                    "A. Hyperplasia",
+                    "B. Hypertrophy",
+                    "C. Carcinoma in situ",
+                    "D. Leiomyoma",
+                    "E. Dysplasia"
+                ],
+                correct: 4
+            },
+            {
+                id: 30,
+                q: "Benign neoplasia is:",
+                options: [
+                    "A. Cells completely differ from tissue of origin",
+                    "B. Invades and destroys surrounding tissue",
+                    "C. Grows slowly by expansion",
+                    "D. Non-capsulated",
+                    "E. Poor prognosis"
+                ],
+                correct: 2
+            },
+            {
+                id: 31,
+                q: "Grade II on a neoplasm grading scale is:",
+                options: [
+                    "A. Cells very abnormal and poorly differentiated",
+                    "B. Cells primitive and undifferentiated",
+                    "C. Grade cannot be assessed",
+                    "D. Cells slightly different from normal and well differentiated",
+                    "E. Cells more abnormal and moderately differentiated"
+                ],
+                correct: 4
+            },
+            {
+                id: 32,
+                q: "Tumor with mixed differentiation is:",
+                options: [
+                    "A. Pleomorphic adenoma of salivary gland",
+                    "B. Liposarcoma",
+                    "C. Meningioma",
+                    "D. Hemangioma",
+                    "E. Adenocarcinoma"
+                ],
+                correct: 0
+            },
+            {
+                id: 33,
+                q: "Malignant neoplasm of proliferating smooth muscle cells is:",
+                options: [
+                    "A. Leiomyosarcoma",
+                    "B. Chondrosarcoma",
+                    "C. Basal cell carcinoma",
+                    "D. Osteosarcoma",
+                    "E. Basal cell carcinoma"
+                ],
+                correct: 0
+            },
+            {
+                id: 34,
+                q: "Human papillomavirus HPV-16 is related to:",
+                options: [
+                    "A. Hepatocellular carcinoma",
+                    "B. Squamous cell carcinoma of cervix",
+                    "C. Kaposi sarcoma in AIDS patients",
+                    "D. Burkitt lymphoma",
+                    "E. Leukemia"
+                ],
+                correct: 1
+            },
+            {
+                id: 35,
+                q: "Polycyclic aromatic hydrocarbons in cigarette smoke are highly related to:",
+                options: [
+                    "A. Liver cancer",
+                    "B. Stomach cancer",
+                    "C. Skin cancer",
+                    "D. Lung cancer",
+                    "E. Uterine cancer"
+                ],
+                correct: 3
+            },
+            {
+                id: 36,
+                q: "Genes altered/concerned in pathogenesis of cancer include:",
+                options: [
+                    "A. Overactivation of tumor suppressor gene",
+                    "B. Overactivation of DNA repair gene",
+                    "C. Overactivation of oncogene",
+                    "D. Overactivation of apoptosis-regulating gene",
+                    "E. None of the above"
+                ],
+                correct: 2
+            },
+            {
+                id: 37,
+                q: "Which person has the least risk for developing malignant neoplasm because of the condition given?",
+                options: [
+                    "A. Human papillomavirus",
+                    "B. Cervical dysplasia",
+                    "C. Hypertension",
+                    "D. Chronic alcoholism",
+                    "E. Obesity"
+                ],
+                correct: 2
+            },
+            {
+                id: 38,
+                q: "Genetic predisposing factors of cancer:",
+                options: [
+                    "A. Early age at onset",
+                    "B. Two or more primary relatives with cancer",
+                    "C. Multiple or bilateral tumors",
+                    "D. Genetic cancers comprise about 5% of all cancer",
+                    "E. All the above"
+                ],
+                correct: 4
+            },
+            {
+                id: 39,
+                q: "Pre-malignant chronic non-neoplastic conditions:",
+                options: [
+                    "A. Long-standing ulcerative colitis → liver cancer",
+                    "B. Cirrhosis of liver → hepatocellular carcinoma",
+                    "C. Chronic bronchitis in heavy cigarette smoker → lymphoma",
+                    "D. Old burn scar (Marjolin ulcer) → melanoma",
+                    "E. Adenomas of large intestine → intestinal sarcoma"
+                ],
+                correct: 1
+            },
+            {
+                id: 40,
+                q: "Estrogen hormone overproduction or exposure is related to:",
+                options: [
+                    "A. Skin tumor",
+                    "B. Intestinal tumor",
+                    "C. Lung tumor",
+                    "D. Stomach tumor",
+                    "E. Uterine endometrial cancer"
+                ],
+                correct: 4
+            },
+            {
+                id: 41,
+                q: "First common cancer in children:",
+                options: [
+                    "A. Skin tumor",
+                    "B. Acute leukemia",
+                    "C. Breast tumor",
+                    "D. Lymphoma",
+                    "E. Lung tumor"
+                ],
+                correct: 1
+            },
+            {
+                id: 42,
+                q: "A 13-year-old female has an ovarian mass that is cystic and filled with hair and bones; microscopically it contains squamous epithelium, colonic glands, bone and cartilage. Best diagnosis:",
+                options: [
+                    "A. Chondroma",
+                    "B. Hemangioma",
+                    "C. Adenoma",
+                    "D. Teratoma",
+                    "E. Leiomyosarcoma"
+                ],
+                correct: 3
+            },
+            {
+                id: 43,
+                q: "Cachexia is:",
+                options: [
+                    "A. Wasting and weakness of body muscle",
+                    "B. New vessel formation",
+                    "C. Infarction in the central region of tumor",
+                    "D. Rupture or perforation",
+                    "E. Hormonal ectopic production"
+                ],
+                correct: 0
+            },
+            {
+                id: 44,
+                q: "Primary prevention of tumor:",
+                options: [
+                    "A. Avoid exposure to suspected carcinogens",
+                    "B. Early detection and diagnosis",
+                    "C. Screening for specific cancer",
+                    "D. Proper treatment of tumor",
+                    "E. Limitation of disability and rehabilitation"
+                ],
+                correct: 0
+            },
+            {
+                id: 45,
+                q: "Cytological smears is:",
+                options: [
+                    "A. Scientific study of cells obtained from tissues or body secretions",
+                    "B. Using H&E or Papanicolaou stain",
+                    "C. Collection of exfoliated cells called exfoliative cytology",
+                    "D. Minimally invasive diagnostic procedure not requiring surgery or specialized anesthesia",
+                    "E. All the above"
+                ],
+                correct: 4
+            },
+            {
+                id: 46,
+                q: "A firm, well-circumscribed, encapsulated mass on the wall of the uterus, slowly increasing in size in an asymptomatic patient, most likely represents:",
+                options: [
+                    "A. Adenocarcinoma",
+                    "B. Leiomyosarcoma",
+                    "C. Dermoid cyst",
+                    "D. Leiomyoma",
+                    "E. Endometrial carcinoma"
+                ],
+                correct: 3
+            },
+            {
+                id: 47,
+                q: "Immunohistochemical study is:",
+                options: [
+                    "A. Histopathological study of biopsy using H&E stain",
+                    "B. Detection of surface markers or cell products using monoclonal antibodies",
+                    "C. DNA analysis",
+                    "D. Examination of shed cancer cells or aspirated tumor cells",
+                    "E. Hormonal assay of tumor"
+                ],
+                correct: 1
+            },
+            {
+                id: 48,
+                q: "Hematogenous spread of tumor is:",
+                options: [
+                    "A. Usually through arteries",
+                    "B. Perineural spread",
+                    "C. Usually through veins",
+                    "D. Sarcoma more than carcinoma",
+                    "E. Local invasion/metastasis"
+                ],
+                correct: 2
+            },
+            {
+                id: 49,
+                q: "Cartilaginous malignant tumor:",
+                options: [
+                    "A. Leiomyosarcoma",
+                    "B. Chondrosarcoma",
+                    "C. Basal cell carcinoma",
+                    "D. Osteosarcoma",
+                    "E. Melanoma"
+                ],
+                correct: 1
+            }
+        ];
+
+        // --- 4. Render Questions & Application State ---
+        let correctCount = 0;
+        let wrongCount = 0;
+        let answeredCount = 0;
+
+        const correctEmojis = ['🪿', '❤️', '🔥', '❤️‍🔥', '🥀', '💯', '💪', '❄️'];
+        const wrongEmojis = ['😑', '🤦', '💤', '❌', '💔', '🦖', '😂'];
+
+        const container = document.getElementById('quiz-container');
+        const emojiPopup = document.getElementById('emoji-popup');
+
+        function getRandomEmoji(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function showEmojiPopup(emoji) {
+            emojiPopup.textContent = emoji;
+            emojiPopup.classList.add('show');
+            setTimeout(() => {
+                emojiPopup.classList.remove('show');
+            }, 800);
+        }
+
+        function renderQuiz() {
+            questionsData.forEach((qItem, index) => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.id = `q-card-${index}`;
+
+                const qNumber = document.createElement('div');
+                qNumber.className = 'question-number';
+                qNumber.textContent = `Question ${index + 1} of ${questionsData.length}`;
+
+                const qText = document.createElement('div');
+                qText.className = 'question-text';
+                qText.textContent = `${qItem.id}. ${qItem.q}`;
+
+                const optionsList = document.createElement('div');
+                optionsList.className = 'options-list';
+
+                qItem.options.forEach((optText, optIdx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.textContent = optText;
+
+                    btn.addEventListener('click', () => handleAnswer(index, optIdx, btn, optionsList));
+                    optionsList.appendChild(btn);
+                });
+
+                card.appendChild(qNumber);
+                card.appendChild(qText);
+                card.appendChild(optionsList);
+                container.appendChild(card);
+            });
+        }
+
+        function handleAnswer(questionIndex, selectedOptionIdx, selectedBtn, optionsContainer) {
+            const qItem = questionsData[questionIndex];
+            const buttons = optionsContainer.querySelectorAll('.option-btn');
+
+            // Prevent multiple answers for same question
+            if (buttons[0].classList.contains('disabled')) return;
+
+            // Disable all options in this question card
+            buttons.forEach(btn => btn.classList.add('disabled'));
+
+            const isCorrect = selectedOptionIdx === qItem.correct;
+
+            if (isCorrect) {
+                selectedBtn.classList.add('correct');
+                correctCount++;
+                document.getElementById('score-correct').textContent = correctCount;
+                playSound(true);
+                showEmojiPopup(getRandomEmoji(correctEmojis));
+            } else {
+                selectedBtn.classList.add('wrong');
+                // Highlight correct answer
+                buttons[qItem.correct].classList.add('correct');
+                wrongCount++;
+                document.getElementById('score-wrong').textContent = wrongCount;
+                playSound(false);
+                showEmojiPopup(getRandomEmoji(wrongEmojis));
+            }
+
+            answeredCount++;
+            document.getElementById('score-progress').textContent = `${answeredCount}/${questionsData.length}`;
+        }
+
+        // Initialize App
+        renderQuiz();
+    </script>
+</body>
+</html>
+
